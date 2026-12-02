@@ -1,0 +1,973 @@
+% =====================================================================
+%  The Geometry of Qu
+%  A formal specification of a noise-generated four-dimensional world
+%  Compile with:  xelatex qu_spec.tex   (twice)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\setCJKmainfont{Noto Serif CJK SC}[%
+  BoldFont={Noto Serif CJK SC Bold},
+  ItalicFont={Noto Serif CJK SC}]
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[colorlinks=true,
+            linkcolor=blue!45!black,
+            citecolor=blue!45!black,
+            urlcolor=blue!45!black]{hyperref}
+\hypersetup{
+  pdftitle={The Geometry of Qu: A Formal Specification of a Noise-Generated
+            Four-Dimensional World and Its Multiverse},
+  pdfauthor={Worldbuilding Specification},
+  pdfsubject={Procedural cosmology; Perlin noise; four-dimensional world models},
+  pdfkeywords={Qu, Perlin noise, meta-layer, timeline, multiverse, optical metric}}
+
+% ---------------------------------------------------------------- theorem
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{construction}[theorem]{Construction}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Qu}{\texorpdfstring{$\mathcal{Q}$}{Qu}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\calM}{\mathcal{M}}
+\newcommand{\calN}{\mathcal{N}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\calW}{\mathcal{W}}
+\newcommand{\calS}{\mathcal{S}}
+\newcommand{\calE}{\mathcal{E}}
+\newcommand{\calV}{\mathcal{V}}
+\newcommand{\calG}{\mathcal{G}}
+\newcommand{\calD}{\mathcal{D}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\sgn}{sgn}
+
+\captionsetup{font=small,labelfont=bf}
+
+% =====================================================================
+\begin{document}
+
+\title{\bfseries The Geometry of \texorpdfstring{曲}{Qu} (Qu)\\[2pt]
+\large A Formal Specification of a Noise-Generated\\
+Four-Dimensional World and Its Multiverse}
+
+\author{%
+Z-x\textsuperscript{3}\\[5pt]
+\small Independent Researcher, The Meta-Layer\\[2pt]
+\small \emph{A 13-year-old independent explorer of higher dimensions}\\[2pt]
+\small Contact: \href{mailto:15630826004@163.com}{\texttt{15630826004@163.com}}}
+
+\date{\today}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+This document specifies \Qu, named 曲 (read \emph{q\={u}}), a procedural cosmology whose
+entire structure is drawn from continuous gradient noise. A \emph{meta-layer} is a
+two-dimensional Perlin noise plane $N_2:\R^2\to\R$, regenerated at the birth of every
+\Qu. Each \Qu{} selects one random affine line $L(t)=p+t\,v$ of that plane as its time
+axis and freezes three three-dimensional Perlin fields as the optical medium of its
+spatial sections; a \Qu{} is therefore a four-dimensional world
+$\calW=\R^3\times L$. Because the optical medium is frozen at birth, light follows
+fixed curved rays: an observer sees the past of a distant event along a bent null
+curve, while the causal order --- fixed by the parameterisation of $L$ --- is never
+altered. Within one meta-layer, the time axes of any two such worlds are either intersecting in
+exactly one point, parallel, or coincident; intersections are purely geometric
+coincidences of local time slices and carry no dynamical coupling. We state these
+rules as axioms, give closed-form definitions of the noise fields and of the time
+parameterisation, and prove the elementary consequences that the specification
+claims: acyclicity of the causal order, the geometric trichotomy of timelines, the
+product structure of non-interacting universes, and the immutability of observed
+images.
+\end{abstract}
+
+\noindent\textbf{Keywords:} procedural cosmology; Perlin noise; four-dimensional world models;
+optical metric; static random media; multiverse; formal specification.
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+The specification translated here describes a fictional cosmology which we denote
+throughout by the single symbol \Qu{} --- its name is 曲, read \emph{q\={u}}, ``bend'',
+``curve''. Its distinguishing feature is that
+\emph{every} structure of the world --- space, the paths of light, and the flow of
+time --- is produced by continuous noise, and that the noise is sampled once, at
+birth, and then frozen. The world is therefore random in its constitution but
+deterministic in its history: randomness enters only through the generation of the
+initial data.
+
+The original document is organised in six parts: (i)~the hierarchy of layers,
+(ii)~space and light paths, (iii)~time and history, (iv)~relations between timelines
+and parallel universes, (v)~causality and observability, and (vi)~generation rules.
+The present paper is a faithful English rendering of that specification, augmented
+with the mathematical notation needed to state it unambiguously. In particular we
+write the noise as a continuous field $N(x,y,z)$, the time axis as a parametric line
+$L(t)=p+t\,v$, and the physical time as an integral of the noise along that line.
+
+\paragraph{Status of the document.}
+The rules below are \emph{stipulations}, not empirical claims: the cosmology is
+defined by its axioms. Consequently the mathematical content consists of definitions,
+one generation algorithm, and the elementary theorems that follow from them. Where we
+add a formal statement not present in the original text, this is flagged as a
+\emph{formalisation choice} in a remark.
+
+\paragraph{Overview of the constructions.}
+Section~\ref{sec:meta} defines the meta-layer and the noise field.
+Section~\ref{sec:qu} assembles a \Qu{} from a meta-layer, a timeline and three spatial
+noise fields, and defines its frozen optics.
+Section~\ref{sec:causal} treats time, causality and observation.
+Section~\ref{sec:multi} proves the trichotomy of timelines and states the
+non-interaction axiom for intersections.
+Section~\ref{sec:gen} gives the generation rules and Section~\ref{sec:disc} discusses
+what the axioms do and do not guarantee.
+
+% =====================================================================
+\section{The Meta-Layer: A Noise Plane}
+\label{sec:meta}
+
+\subsection{Gradient noise as a continuous field}
+
+Throughout, a \emph{noise field} of dimension $d$ is a continuous function
+$N:\R^d\to\R$ of the gradient-noise (Perlin) type. We recall its construction,
+because the specification relies on two of its properties: continuity, and
+aperiodicity.
+
+\begin{definition}[Perlin gradient noise]
+\label{def:perlin}
+Let $d\in\{2,3\}$. Let $\{g_i\}_{i\in\Z^d}$ be independent random vectors, each
+uniformly distributed on the unit sphere of $\R^d$, and let
+\begin{equation}
+f(u) \;=\; 6u^5-15u^4+10u^3,\qquad u\in[0,1],
+\label{eq:fade}
+\end{equation}
+be the quintic fade function, so that $f(0)=0$, $f(1)=1$, $f'(0)=f'(1)=f''(0)=f''(1)=0$.
+For $x\in\R^d$ write $i=\lfloor x\rfloor\in\Z^d$ and $u=x-i\in[0,1)^d$. The gradient
+noise field is
+\begin{equation}
+N(x)\;=\;\sum_{a\in\{0,1\}^d} f(u-a)\;\bigl(g_{i+a}\cdot(u-a)\bigr),
+\label{eq:perlin}
+\end{equation}
+where $f(u-a):=\prod_{k=1}^{d} f(u_k-a_k)$ and $\cdot$ is the Euclidean inner product.
+In dimension two, with $\mathcal{G}=\{g_i\in\R^2\}$,
+\begin{equation}
+N_2(x_1,x_2)=\sum_{a,b\in\{0,1\}} f(u_1-a)\,f(u_2-b)\,
+\bigl(g_{i+(a,b)}\cdot(u-(a,b))\bigr),
+\label{eq:perlin2}
+\end{equation}
+and in dimension three, with $\Phi=\{\phi_i\in\R^3\}$,
+\begin{equation}
+N_3(x_1,x_2,x_3)=\sum_{a,b,c\in\{0,1\}} f(u_1-a)f(u_2-b)f(u_3-c)\,
+\bigl(\phi_{i+(a,b,c)}\cdot(u-(a,b,c))\bigr).
+\label{eq:perlin3}
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Regularity and boundedness]
+\label{prop:regularity}
+For every realisation of the gradients, $N$ in \eqref{eq:perlin} is of class
+$C^{2}$ on $\R^d$, vanishes at every lattice point, satisfies $\nabla N(i)=g_i$ at
+every lattice point $i\in\Z^d$, and is bounded,
+$\norm{N}_\infty\le C_d<\infty$ for a constant $C_d$ depending only on $d$. After the
+customary rescaling $N\mapsto N/\max(1,\norm{N}_\infty)$ one may assume
+$N(\R^d)\subseteq[-1,1]$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+On a cell $i+[0,1]^d$ the field is a finite sum of products of polynomials of degree
+five in $u$, hence $C^2$; on the shared boundary of two adjacent cells the derivative
+conditions $f'(0)=f'(1)=f''(0)=f''(1)=0$ make the pieces agree to second order, so the
+field is $C^2$ globally. At a lattice point only the corner term with $a=0$ contributes
+to the linear part, whence $\nabla N(i)=g_i$. Boundedness follows from compactness of
+the unit cell and from the fact that the construction is $\Z^d$-periodic in the
+gradient labels.
+\end{proof}
+
+\begin{proposition}[Aperiodicity]
+\label{prop:aperiodic}
+With probability one, the gradient field in \eqref{eq:perlin} has no non-zero period:
+there is no $w\in\R^d\setminus\{0\}$ with $N(x+w)=N(x)$ for all $x$.
+\end{proposition}
+
+\begin{proof}
+Fix $w\neq0$ and let $E_w=\{\,N(\cdot+w)=N(\cdot)\,\}$. Since $N$ has period $w$, the
+derivatives at $0$ and at $w$ coincide, and by Proposition~\ref{prop:regularity},
+\begin{equation}
+\nabla N(0)=g_{0},\qquad
+\nabla N(w)=\sum_{a\in\{0,1\}^d}c_a\,g_{j+a},
+\end{equation}
+where $j=\lfloor w\rfloor$ and the coefficients $c_a$ are fixed vectors that do not
+involve $g_0$ when $w\notin\Z^d$. In either case the identity $g_0=\sum_a c_a g_{j+a}$
+is a non-trivial linear relation among independent random vectors with an absolutely
+continuous law, so $\Pr[E_w]=0$ for every fixed $w\neq0$. The field
+$(\omega,x)\mapsto N_\omega(x)$ is jointly measurable, so by Fubini's theorem the
+exceptional set $\{(\omega,w):N_\omega(\cdot+w)=N_\omega(\cdot)\}$ is null, and its
+projection $\{\omega:\exists\,w\neq0,\ \omega\in E_w\}$ is null as well.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:aperiodic} is the formal content of the statement that along a
+timeline ``the sampled noise sequence does not repeat, so the history of a \Qu{} never
+cycles infinitely often''. It is a statement about the \emph{generator}, not about any
+particular finite sample: finite samples always repeat approximately.
+\end{remark}
+
+\subsection{Meta-layers}
+
+\begin{definition}[Meta-layer]
+\label{def:metala}
+A \emph{meta-layer} is a pair
+\begin{equation}
+\calM \;=\; \bigl(\R^2,\,N_2\bigr),
+\end{equation}
+where $N_2:\R^2\to\R$ is a noise field in the sense of
+Definition~\ref{def:perlin}. A meta-layer is regenerated at the birth of every such world
+(Section~\ref{sec:gen}); a single meta-layer may host several worlds, each of which
+selects one affine line of $\R^2$ as its time axis.
+\end{definition}
+
+\begin{definition}[Equivalence of meta-layers]
+\label{def:equiv}
+Two meta-layers $\calM=(\R^2,N_2)$ and $\calM'=(\R^2,N_2')$ are \emph{the same
+meta-layer}, written $\calM\equiv\calM'$, if and only if $N_2=N_2'$ as functions.
+\end{definition}
+
+\begin{proposition}[Genericity of distinctness]
+\label{prop:generic}
+For two meta-layers generated independently from the law of
+Definition~\ref{def:perlin},
+\begin{equation}
+\Pr\bigl[\calM\equiv\calM'\bigr]\;=\;0 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Equality of the two fields on an open set forces equality of all gradients on a
+non-empty lattice subset; these are independent continuous random vectors, an event of
+probability zero.
+\end{proof}
+
+\begin{remark}[Formalisation choice]
+The specification states the rule conditionally (``if two generated planes happen to be
+identical, they are the same meta-layer''). Proposition~\ref{prop:generic} shows that,
+for continuous noise, the condition is satisfied only on a null set; the rule is
+therefore a consistency requirement on the bookkeeping of layers rather than an event
+one expects to observe. It matters only if the generator is discretised, in which case
+collisions become possible and the rule must be applied literally.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.80]
+  % ---------------- panel (a): intersecting pair
+  \begin{scope}
+    \fill[gray!6] (0,0) rectangle (5.0,4.0);
+    \draw[gray!55] (0,0) rectangle (5.0,4.0);
+    \foreach \y in {0.30,0.72,...,3.75}{%
+      \draw[gray!40,thin,domain=0:5.0,samples=80]
+        plot (\x,{\y+0.10*sin(230*\x+55*\y)+0.045*sin(520*\x+17)});
+    }
+    \draw[very thick,blue!70!black] (0.45,0.60) -- (3.80,3.55);
+    \draw[very thick,red!70!black] (0.60,3.60) -- (4.30,0.55);
+    \fill (2.28,2.21) circle (2.5pt);
+    \node[above right=2pt,inner sep=1pt] at (2.28,2.21) {$q$};
+    \node[above right,inner sep=2pt,font=\footnotesize] at (3.80,3.55) {$L_1$};
+    \node[below right,inner sep=2pt,font=\footnotesize] at (4.30,0.55) {$L_2$};
+    \node[font=\footnotesize] at (2.5,-0.34) {(a) intersecting};
+  \end{scope}
+  % ---------------- panel (b): parallel pair
+  \begin{scope}[xshift=5.5cm]
+    \fill[gray!6] (0,0) rectangle (5.0,4.0);
+    \draw[gray!55] (0,0) rectangle (5.0,4.0);
+    \foreach \y in {0.30,0.72,...,3.75}{%
+      \draw[gray!40,thin,domain=0:5.0,samples=80]
+        plot (\x,{\y+0.10*sin(230*\x+55*\y+90)+0.045*sin(520*\x+70)});
+    }
+    \draw[very thick,green!45!black] (0.45,0.60) -- (4.20,3.25);
+    \draw[very thick,orange!75!black]  (0.45,1.95) -- (2.85,3.65);
+    \node[above right,inner sep=2pt,font=\footnotesize] at (4.20,3.25) {$L_3$};
+    \node[below right,inner sep=2pt,font=\footnotesize] at (2.85,3.65) {$L_4$};
+    \node[font=\footnotesize] at (2.5,-0.34) {(b) parallel};
+  \end{scope}
+\end{tikzpicture}
+\caption{A meta-layer. Both panels show the same noise plane, drawn as a square of
+schematic iso-contours of $N_2$. (a)~$L_1$ and $L_2$ meet in exactly one point $q$.
+(b)~$L_3$ and $L_4$ are parallel and never meet. By
+Proposition~\ref{prop:trichotomy} these are the only possibilities apart from
+coincidence $L_3=L_4$.}
+\label{fig:plane}
+\end{figure}
+
+% =====================================================================
+\section{The \Qu{}: A Four-Dimensional World}
+\label{sec:qu}
+
+\subsection{The data of a \Qu{}}
+
+\begin{definition}[\Qu]
+\label{def:qu}
+A \Qu{} is a five-tuple
+\begin{equation}
+\mathcal{Q} \;=\; \bigl(\calM,\; L,\; \Phi_1,\; \Phi_2,\; \Phi_3\bigr),
+\label{eq:qu}
+\end{equation}
+where
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item $\calM=(\R^2,N_2)$ is the meta-layer in which $\mathcal{Q}$ is born;
+  \item $L\subset\R^2$ is an affine line, the \emph{time axis} (Section~\ref{sec:timeline});
+  \item $\Phi_1,\Phi_2,\Phi_3:\R^3\to\R$ are three three-dimensional noise fields in
+        the sense of \eqref{eq:perlin3}, one for each spatial direction, which together
+        define the spatial medium and hence the light paths
+        (Section~\ref{sec:light}).
+\end{enumerate}
+The associated \emph{world} is the product manifold
+\begin{equation}
+\calW \;=\; \R^3\times L ,
+\label{eq:world}
+\end{equation}
+of dimension $3+1=4$. A point of $\calW$ is an \emph{event} $e=(x,t)$ with spatial
+position $x\in\R^3$ and time coordinate $t\in L$.
+\end{definition}
+
+The dimension count of the specification is thus literally
+\begin{equation}
+\underbrace{3}_{\text{space}}\;+\;\underbrace{1}_{\text{time}}\;=\;4,
+\end{equation}
+the three spatial dimensions being carried by the independent fields
+$\Phi_1,\Phi_2,\Phi_3$ and the temporal one by the line $L\subset\R^2$.
+
+\subsection{The spatial medium}
+\label{sec:medium}
+
+The three fields are combined into a scalar \emph{refractive index}
+\begin{equation}
+n(x) \;=\; n_0\Bigl(1+\varepsilon\sum_{a=1}^{3}\Phi_a(x)\Bigr),
+\qquad x\in\R^3 ,
+\label{eq:n}
+\end{equation}
+with a background index $n_0>0$ and a coupling $\varepsilon>0$ small enough that
+$n(x)>0$ everywhere. The field $n$ is the spatial medium: it determines both the
+optical path length of a ray,
+\begin{equation}
+\mathcal{D}[\gamma] \;=\; \int_\gamma n\,\dd l ,
+\label{eq:opd}
+\end{equation}
+and, through Fermat's principle, the rays themselves.
+
+\begin{proposition}[Frozen optics]
+\label{prop:frozen}
+Since $\Phi_1,\Phi_2,\Phi_3$ are drawn once, at birth, the medium $n$ does not depend
+on time: $\partial_t n\equiv 0$. Consequently the set of light rays of a \Qu{} is a
+property of the world, not of its history.
+\end{proposition}
+
+\begin{remark}[The sign of $n$, and superluminal propagation]
+\label{rem:negative}
+In laboratory optics one always has $n\ge 1$, because vacuum is the fastest medium
+available, and a regime with $n<1$ would mean phase or group velocities above $c$.
+The specification only requires $n(x)>0$, i.e.\ $n_0>0$ and $|\varepsilon|$ small
+enough, which is what keeps the ray equation \eqref{eq:ray} elliptic and the optics
+well posed. A \Qu{} may therefore contain regions of \emph{vacuum negative
+refraction}: there $n<1$, the local light speed $c/n$ exceeds $c$, and the conformal
+factor in \eqref{eq:conformal} renders the optical geometry superluminal with respect
+to the background. This is a deliberate departure from laboratory physics, and it is
+the point at which the fictional character of the model is most visible.
+\end{remark}
+
+\subsection{Light paths}
+\label{sec:light}
+
+Light propagates along the stationary points of the optical path length
+\eqref{eq:opd}, i.e.\ along the solutions of the ray equation
+\begin{equation}
+\frac{\dd}{\dd s}\Bigl(n\,\frac{\dd x}{\dd s}\Bigr) \;=\; \nabla n ,
+\label{eq:ray}
+\end{equation}
+where $s$ is Euclidean arc length. Equivalently, a ray is a null curve,
+$\dd s^2_{\mathrm{opt}}=0$, of the optical metric
+\begin{equation}
+\dd s_{\mathrm{opt}}^2 \;=\; n(x)^2\,\bigl(\dd x_1^2+\dd x_2^2+\dd x_3^2\bigr)-\dd t^2 ,
+\label{eq:metric}
+\end{equation}
+written in natural units $c=1$. The metric \eqref{eq:metric} is \emph{conformally
+flat}: it has the form
+\begin{equation}
+g_{\mathrm{opt}} \;=\; \Omega(x)^2\,\delta_{ij}\,\dd x^i\,\dd x^j-\dd t^2 ,
+\qquad \Omega(x)=n(x),
+\label{eq:conformal}
+\end{equation}
+so its Weyl tensor vanishes identically and its curvature is that of a pure conformal
+factor. Everything the medium does to light is therefore carried by the single scalar
+$n$: it rescales spatial distances, and with them the coordinate time that a ray needs
+to cross a region. Write
+\begin{equation}
+\calG \;=\; \bigl\{\gamma:[0,1]\to\R^3 \;:\; \gamma \text{ solves } \eqref{eq:ray}\bigr\}
+\label{eq:rays}
+\end{equation}
+for the ray family; by Proposition~\ref{prop:frozen} it is generated once and then
+fixed forever.
+
+\begin{remark}[Light can bend, but the order of events cannot]
+Equation~\eqref{eq:ray} is the standard ray equation of an isotropic inhomogeneous
+medium, so the curvature of a light path is controlled by $\nabla n$, i.e.\ by the
+gradients of the frozen fields $\Phi_a$. This is the precise sense in which ``light
+can be distorted'': the bending is a property of the geometry of the medium, and it is
+fixed at birth.
+\end{remark}
+
+\begin{remark}[Conformal factor and the local speed of light]
+\label{rem:speed}
+For a null curve of \eqref{eq:metric} one has
+\begin{equation}
+\Bigl|\frac{\dd x}{\dd t}\Bigr| \;=\; \frac{c}{n(x)},
+\label{eq:localspeed}
+\end{equation}
+so a region with $n>1$ slows light down, and a ray crossing a stretch of length $\ell$
+of it is delayed by $(n-1)\ell/c$ --- a Shapiro-like delay produced purely by the
+frozen medium. Because $g_{00}=-1$, the proper time of a static observer is still the
+coordinate time $t$: the factor $n$ distorts \emph{space and the paths of light},
+whereas the \emph{rate} at which time flows is fixed separately by the noise $\omega$
+of \eqref{eq:omega}. The two distortions are independent, and this independence is
+exactly the freedom that the model exploits.
+\end{remark}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,>={Stealth[length=2.2mm]}]
+  \coordinate (A) at (0.2,0.3);
+  \coordinate (B) at (7.0,2.7);
+  % frozen ray: strongly bent
+  \draw[very thick,blue!70!black,->] (A) to[out=78,in=192] (B);
+  % Euclidean chord
+  \draw[dashed,gray!70] (A) -- (B);
+  % tangent at B = apparent line of sight
+  \draw[thick,dashed,red!65!black,->] (B) -- (5.05,2.05);
+  % marked points
+  \fill (A) circle (2.6pt);
+  \node[below left=1pt,inner sep=1pt] at (A) {$A=(x_A,t_A)$};
+  \fill (B) circle (2.6pt);
+  \node[above right=2pt,inner sep=1pt] at (B) {$B=(x_B,t_B)$};
+  % labels
+  \node[gray!75!black,font=\footnotesize,rotate=20] at (2.55,0.95) {Euclidean chord};
+  \node[blue!70!black,font=\footnotesize] at (3.85,3.55) {frozen ray $\gamma\in\calG$};
+  \node[red!65!black,font=\footnotesize,anchor=east] at (4.95,1.85) {line of sight};
+  \node[font=\footnotesize,anchor=west] at (5.35,1.15) {$t_B=t_A+\mathcal{D}[\gamma]$};
+\end{tikzpicture}
+\caption{Observation in a \Qu{}. Light emitted at event $A$ follows the frozen ray
+$\gamma$ and reaches the observer's position $x_B$ at time
+$t_B=t_A+\mathcal{D}[\gamma]$. The observer sees $A$ as it was at the \emph{earlier}
+time $t_A$, and perceives it along the tangent to $\gamma$ at $B$ (the ``line of
+sight''), not along the straight chord. The bending changes what is seen, not which
+event comes first.}
+\label{fig:light}
+\end{figure}
+
+% =====================================================================
+\section{Time, Causality and Observation}
+\label{sec:causal}
+
+\subsection{The time axis and its parameterisation}
+\label{sec:timeline}
+
+\begin{definition}[Timeline]
+\label{def:line}
+A \emph{timeline} is an affine line
+\begin{equation}
+L \;=\; \bigl\{\, L(t) = p + t\,v \;:\; t\in\R \,\bigr\},
+\qquad v\in S^1,\quad p\cdot v = 0 ,
+\label{eq:line}
+\end{equation}
+where $p\in\R^2$ is the point of the line closest to the origin. The position and the
+direction of $L$ are drawn at random; $t$ is called the \emph{affine parameter} or
+\emph{coordinate time}.
+\end{definition}
+
+\begin{definition}[Physical time]
+\label{def:tau}
+The affine parameter is not the rate at which time flows. The specification
+parameterises the line by its own noise, so we introduce the \emph{time rate}
+\begin{equation}
+\omega(t) \;=\; \alpha+\beta\,N_2\bigl(L(t)\bigr),
+\qquad \alpha>|\beta| ,
+\label{eq:omega}
+\end{equation}
+and the \emph{physical time}
+\begin{equation}
+\tau(t) \;=\; \tau_0 + \int_{0}^{t}\omega(s)\,\dd s
+        \;=\; \tau_0 + \alpha t + \beta\int_0^t N_2\bigl(p+s\,v\bigr)\,\dd s .
+\label{eq:tau}
+\end{equation}
+The condition $\alpha>|\beta|$ guarantees $\inf_t \omega(t)>0$.
+\end{definition}
+
+\begin{proposition}[Well-defined order]
+\label{prop:monotone}
+The map $t\mapsto\tau(t)$ in \eqref{eq:tau} is a strictly increasing $C^2$
+diffeomorphism of $\R$ onto $\R$. In particular the induced order
+\begin{equation}
+t_1 \prec t_2 \;:\Longleftrightarrow\; \tau(t_1)<\tau(t_2)
+\label{eq:order}
+\end{equation}
+is a strict total order on $L$, independent of the spatial fields $\Phi_a$.
+\end{proposition}
+
+\begin{proof}
+$\tau'(t)=\omega(t)\ge\alpha-|\beta|>0$ by Proposition~\ref{prop:regularity}, hence
+$\tau$ is strictly increasing and of class $C^2$ with $\tau'\neq 0$; a strictly
+monotone continuous function $\R\to\R$ with non-vanishing derivative is a
+$C^2$ diffeomorphism onto its image, and $\tau(t)\to\pm\infty$ as $t\to\pm\infty$
+because $\omega$ is bounded below by a positive constant. The order \eqref{eq:order} is
+the pullback of the usual order of $\R$, hence total and strict, and it involves only
+$N_2$ and $L$, not $\Phi_1,\Phi_2,\Phi_3$.
+\end{proof}
+
+\begin{remark}[Two clocks]
+A \Qu{} thus has two natural time coordinates: the affine parameter $t$, which is the
+coordinate along the line in the meta-layer, and the physical time $\tau$, which is the
+integral of the noise along that line. The specification's ``speed and fluctuation of
+time'' are, respectively, the mean $\alpha$ and the modulation $\beta N_2(L(t))$ of
+$\omega$; time runs fast where $N_2$ is large and slow where it is small.
+\end{remark}
+
+\subsection{Causal structure}
+
+\begin{definition}[Causal order]
+\label{def:causal}
+For events $e_1=(x_1,t_1)$ and $e_2=(x_2,t_2)$ of a \Qu{},
+\begin{equation}
+e_1\prec e_2 \quad:\Longleftrightarrow\quad \tau(t_1)<\tau(t_2).
+\label{eq:causal}
+\end{equation}
+The \emph{slice} at parameter $t$ is the spatial section
+\begin{equation}
+\Sigma(t) \;=\; \R^3\times\{t\}\;\subset\;\calW .
+\end{equation}
+\end{definition}
+
+\begin{proposition}[No closed causal curves]
+\label{prop:acyclic}
+The relation \eqref{eq:causal} is irreflexive, transitive and total on each timeline;
+in particular there is no sequence of events
+$e_1\prec e_2\prec\cdots\prec e_n\prec e_1$.
+\end{proposition}
+
+\begin{proof}
+Immediate from Proposition~\ref{prop:monotone}: $\prec$ is the strict order of the real
+line transported to $L$ by $\tau^{-1}$.
+\end{proof}
+
+\begin{proposition}[Optical structure does not touch the order]
+\label{prop:separation}
+The order $\prec$ depends only on $(L,N_2)$, i.e.\ on the meta-layer and the chosen
+line; it is unchanged if the spatial fields $\Phi_1,\Phi_2,\Phi_3$ --- and hence the
+light paths --- are replaced by any other fields whatsoever.
+\end{proposition}
+
+\begin{proof}
+Both $\omega$ and $\tau$ in \eqref{eq:omega}--\eqref{eq:tau} are functionals of
+$N_2\circ L$ only. The fields $\Phi_a$ enter only through $n$ in \eqref{eq:n} and
+hence only through the ray family $\calG$.
+\end{proof}
+
+This is the formal meaning of the specification's statement that a bent light path
+``changes what is seen, not which event comes first''.
+
+\subsection{Observation and the visibility relation}
+
+\begin{definition}[Reception time and visibility]
+\label{def:vis}
+Let $A=(x_A,t_A)\in\calW$ be a source event and let $x_B\in\R^3$ be the position of an
+observer. For a ray $\gamma\in\calG$ with $\gamma(0)=x_A$ and $\gamma(1)=x_B$, the
+\emph{reception event} is
+\begin{equation}
+B \;=\; \bigl(x_B,\; t_A+\mathcal{D}[\gamma]\bigr),
+\qquad \mathcal{D}[\gamma]=\int_\gamma n\,\dd l>0 ,
+\label{eq:reception}
+\end{equation}
+where $c=1$. We say that $B$ \emph{sees} $A$, written $A\vartriangleright B$, if
+\eqref{eq:reception} holds for some $\gamma\in\calG$.
+\end{definition}
+
+\begin{proposition}[Visible past]
+\label{prop:past}
+If $A\vartriangleright B$ then $t_A<t_B$ and $\tau(t_A)<\tau(t_B)$; that is,
+$A\prec B$. Moreover, the image that $B$ receives is the state of the world on the
+slice $\Sigma(t_A)$, not on $\Sigma(t_B)$.
+\end{proposition}
+
+\begin{proof}
+$\mathcal{D}[\gamma]>0$ because $n>0$ and $\gamma$ has positive length; hence
+$t_B-t_A=\mathcal{D}[\gamma]>0$, and $\tau$ is strictly increasing by
+Proposition~\ref{prop:monotone}.
+\end{proof}
+
+\begin{proposition}[Immutability of the observed image]
+\label{prop:immutable}
+Fix a world \Qu{} and an observer position $x_B$. The image received at $B$ at time $t_B$
+is a function of the frozen data $(n,\calG)$ and of the restriction of the world's
+configuration to slices $\Sigma(t)$ with $t<t_B$. It is therefore independent of any
+event at $t\ge t_B$, and it cannot be altered retroactively: changing the image would
+require changing the frozen medium or the past configuration, neither of which is part
+of the dynamics.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:reception} the reception time determines the emission slice
+$\Sigma(t_A)$ with $t_A=t_B-\mathcal{D}[\gamma]$, and the image is the restriction of
+the configuration to that slice transported along $\gamma$. Both $\gamma$ and
+$\mathcal{D}[\gamma]$ depend only on $n$, which by Proposition~\ref{prop:frozen} is
+time-independent.
+\end{proof}
+
+% =====================================================================
+\section{Timelines, Intersections and Parallel Worlds}
+\label{sec:multi}
+
+\subsection{The trichotomy}
+
+\begin{proposition}[Trichotomy of timelines]
+\label{prop:trichotomy}
+Let $L_1=\{p_1+t\,v_1\}$ and $L_2=\{p_2+t\,v_2\}$ be two timelines of the same
+meta-layer, regarded as subsets of $\R^2$, with $v_1,v_2\in S^1$. Then $L_1=L_2$ as
+sets, or $L_1\cap L_2=\varnothing$, or $L_1\cap L_2$ consists of exactly one point.
+Equivalently, exactly one of the following holds:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \textbf{intersecting:} $v_1\times v_2\neq 0$, and then
+        $L_1\cap L_2=\{q\}$ with
+        \begin{equation}
+        q \;=\; p_1 + \frac{(p_2-p_1)\times v_2}{v_1\times v_2}\,v_1 ,
+        \label{eq:q}
+        \end{equation}
+        where $u\times w = u_1w_2-u_2w_1$;
+  \item \textbf{parallel:} $v_1\times v_2=0$ and $p_2-p_1\notin\Span(v_1)$, and then
+        $L_1\cap L_2=\varnothing$;
+  \item \textbf{coincident:} $v_1\times v_2=0$ and $p_2-p_1\in\Span(v_1)$, and then
+        $L_1=L_2$; the two worlds share one time axis and are not counted twice.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$L_1\cap L_2\neq\varnothing$ iff there exist $s,t\in\R$ with
+$p_1+s v_1=p_2+t v_2$, i.e.\ iff $p_2-p_1\in\Span(v_1,v_2)$. If $v_1,v_2$ are linearly
+independent, $\Span(v_1,v_2)=\R^2$ and the $2\times2$ system has determinant
+$v_1\times v_2\neq0$, so the solution $(s,t)$ --- and hence the point $q$ --- is
+unique; solving by Cramer's rule gives \eqref{eq:q}. If $v_1,v_2$ are parallel, the
+span is one-dimensional; the intersection is empty unless $p_2-p_1$ lies in it, in
+which case $L_2=p_2+\R v_1\subseteq L_1$ and, by symmetry, $L_1=L_2$.
+\end{proof}
+
+\begin{corollary}
+In a single meta-layer, the relation between the timelines of any two distinct worlds is
+one of: a unique intersection point, complete parallelism, or coincidence (identity).
+There is no fourth possibility, and in particular two distinct lines cannot meet in two
+or more points.
+\end{corollary}
+
+\begin{remark}
+The trichotomy is not an extra postulate: it is the elementary geometry of lines in the
+plane, and it is the reason the specification can enumerate the relations exhaustively.
+For lines drawn independently at random from a continuous law, the coincident case has
+probability zero, so in practice only ``intersecting'' and ``parallel'' occur.
+\end{remark}
+
+\subsection{Intersections carry no dynamics}
+
+\begin{axiom}[Geometric coincidence, no coupling]
+\label{ax:nointeraction}
+Let $L_1,L_2$ be timelines with a unique intersection point $q$, attained at
+parameters $t_1^{*}$ and $t_2^{*}$, i.e.\ $L_1(t_1^{*})=L_2(t_2^{*})=q$. Then the
+local time slices $\Sigma_1(t_1^{*})$ and $\Sigma_2(t_2^{*})$ coincide as \emph{sets}
+of the meta-layer only. Dynamically the joint world is the product
+\begin{equation}
+\calW_{12} \;=\; \calW_1\times\calW_2 ,
+\end{equation}
+whose evolution is the product of the two evolutions, with no interaction term:
+\begin{equation}
+\frac{\dd}{\dd t}\bigl(\mathrm{state}_1,\mathrm{state}_2\bigr)
+\;=\;\bigl(F_1(\mathrm{state}_1),\,F_2(\mathrm{state}_2)\bigr).
+\label{eq:product}
+\end{equation}
+In particular $q$ is not an information channel, not a causal coupling, and not a
+window for exchange between the two worlds. The axiom is a constraint imposed on the
+geometry, not a consequence of it: identifying the two histories at $q$ would generate
+closed causal chains --- the familiar ``grandfather'' and ``information'' paradoxes ---
+and would also break the smoothness of the event manifold, since two inequivalent
+tangent structures would have to be glued at a single point. Demanding that the
+coincidence be purely geometric keeps $\calW_{12}$ a smooth product manifold and keeps
+every causal chain acyclic.
+\end{axiom}
+
+\begin{proposition}
+\label{prop:independence}
+Under Axiom~\ref{ax:nointeraction}, the history of $\calW_1$ is independent of the
+history of $\calW_2$: for every pair of events $e_1\in\calW_1$, $e_2\in\calW_2$,
+neither $e_1\prec e_2$ nor $e_2\prec e_1$, and no observable in $\calW_1$ depends on
+the state of $\calW_2$.
+\end{proposition}
+
+\begin{proof}
+The causal order \eqref{eq:causal} is defined within a single timeline: $\tau_i$ is a
+coordinate on $L_i$ and there is no identification of $\tau_1$ with $\tau_2$. The
+product dynamics \eqref{eq:product} factorises, so the flow of $\calW_1$ is unaffected
+by the coordinates of $\calW_2$.
+\end{proof}
+
+\begin{corollary}[Structure of the multiverse]
+\label{cor:multiverse}
+Within one meta-layer, the worlds form a family whose pairwise relations are:
+completely parallel (causally disconnected), or parallel except for a single geometric
+point at which they coincide as slices but exchange nothing. Hence the meta-layer
+supports a multiverse of mutually independent histories, with at most inert punctual
+contact.
+\end{corollary}
+
+\begin{remark}[Counting]
+Because intersections are inert, the specification's warning that too many \Qu{} would
+produce ``excessive overlap of timelines'' concerns bookkeeping rather than physics:
+overlaps cost nothing dynamically. What the generation rule actually controls is the
+\emph{number} of distinct worlds per container. For two chords of a bounded convex
+region chosen uniformly at random, the classical result is that they intersect with
+probability $1/3$; hence in a crowded meta-layer a constant fraction of pairs will be
+intersecting, all of them inertly.
+\end{remark}
+
+% =====================================================================
+\section{Generation Rules}
+\label{sec:gen}
+
+\begin{construction}[Birth of a \Qu]
+\label{con:birth}
+The following procedure is executed once per \Qu{}, in the order given.
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=4.6em,itemsep=2pt]
+  \item \textbf{Meta-layer.} Draw a fresh two-dimensional noise plane
+        $N_2:\R^2\to\R$ according to Definition~\ref{def:perlin}. If the realised
+        field equals that of an already existing meta-layer (Definition~\ref{def:equiv}),
+        declare the new \Qu{} to live in that meta-layer and reuse its geometry;
+        otherwise a new meta-layer is created. By Proposition~\ref{prop:generic} the
+        first alternative has probability zero for continuous noise.
+  \item \textbf{Timeline.} Draw $v=(\cos\theta,\sin\theta)$ with $\theta$ uniform on
+        $[0,2\pi)$, and $p=r\,(-\sin\theta,\cos\theta)$ with $r$ drawn from the
+        prescribed law on $\R$. Set $L=\{p+t\,v\}$ as in \eqref{eq:line}.
+  \item \textbf{Spatial medium.} Draw three independent three-dimensional noise fields
+        $\Phi_1,\Phi_2,\Phi_3$ as in \eqref{eq:perlin3}, and form
+        $n=n_0(1+\varepsilon\sum_a\Phi_a)$.
+  \item \textbf{Freeze.} Fix $\Phi_1,\Phi_2,\Phi_3$ and hence $n$ forever. The ray
+        family $\calG$ is now determined, once and for all.
+  \item \textbf{Parameterise.} Fix $(\alpha,\beta)$ with $\alpha>|\beta|$ and define
+        $\omega$ and $\tau$ by \eqref{eq:omega}--\eqref{eq:tau}.
+\end{enumerate}
+The result is the \Qu{} \eqref{eq:qu} together with its world \eqref{eq:world}, its
+optics \eqref{eq:ray}, and its causal order \eqref{eq:causal}.
+\end{construction}
+
+\begin{axiom}[Independence of births]
+\label{ax:independent}
+All random choices in Construction~\ref{con:birth} are made independently for different
+worlds, with the single exception of Step~1: when two worlds share a meta-layer, they
+share the noise field $N_2$ and therefore the geometry of that layer --- which is
+exactly the content of Definition~\ref{def:equiv}.
+\end{axiom}
+
+\begin{proposition}[Why the rule matters]
+\label{prop:rule}
+Two worlds born in the same meta-layer obey identical geometric rules, in the sense that
+their timelines are lines of one and the same plane, so their relations fall under
+Proposition~\ref{prop:trichotomy}. Two worlds born in different meta-layers have no
+common plane and hence no defined notion of intersection at all: their containers are
+mutually independent.
+\end{proposition}
+
+\begin{proof}
+By Definition~\ref{def:equiv}, sharing a meta-layer means sharing $N_2$, hence the
+ambient plane $\R^2$ in which lines are drawn. For distinct meta-layers, $N_2\neq N_2'$
+and there is no canonical identification of $\R^2$ with $\R^2{}'$; the construction of
+lines refers to each plane separately.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Principal symbols.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\mathcal{Q}=(\calM,L,\Phi_1,\Phi_2,\Phi_3)$ & the world: a \Qu{} together with its data, (3.1) \\
+$\calM=(\R^2,N_2)$ & meta-layer: plane with its noise field \\
+$N_2(x_1,x_2)$ & two-dimensional gradient noise, \eqref{eq:perlin2} \\
+$\Phi_a(x_1,x_2,x_3)$ & three-dimensional noise field of direction $a=1,2,3$ \\
+$L(t)=p+t\,v$ & timeline as an affine line in the meta-plane \\
+$\omega(t)=\alpha+\beta N_2(L(t))$ & rate of physical time, \eqref{eq:omega} \\
+$\tau(t)=\tau_0+\int_0^t\omega$ & physical time, \eqref{eq:tau} \\
+$n(x)$ & refractive index of the frozen medium, \eqref{eq:n} \\
+$\calG$ & family of frozen light rays, \eqref{eq:rays} \\
+$\calW=\R^3\times L$ & world: four-dimensional event space, \eqref{eq:world} \\
+$\Sigma(t)$ & spatial slice at parameter $t$ \\
+$\mathcal{D}[\gamma]=\int_\gamma n\,\dd l$ & optical path length, \eqref{eq:opd} \\
+$e_1\prec e_2$ & causal order, \eqref{eq:causal} \\
+$q=L_1\cap L_2$ & intersection point of two timelines \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Discussion}
+\label{sec:disc}
+
+\paragraph{What the axioms guarantee.}
+Propositions~\ref{prop:monotone}--\ref{prop:immutable} show that three claims of the
+specification are automatic consequences of its definitions rather than additional
+assumptions:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item the causal order is acyclic and total on each timeline, because $\alpha>|\beta|$
+        makes $\tau$ strictly increasing;
+  \item light can bend arbitrarily while leaving the causal order untouched, because
+        the medium acts only on $\calG$ and not on $\tau$;
+  \item the observed image is immutable, because the medium is frozen at birth.
+\end{enumerate}
+Claim (2) is worth restating: the model separates two structures that are coupled in
+ordinary relativity --- the conformal factor $n^2$ of the optical metric and the causal
+cone. Here the ``cone'' is simply the order of $\tau$, while $n$ independently reshapes
+the spatial rays.
+
+\paragraph{The role of the meta-layer.}
+The meta-layer is the only ingredient that is \emph{shared}. Everything else --- the
+spatial medium, the optics, the causal order --- is private to each \Qu. The plane
+therefore has no dynamical function at all; it is an index set for possible timelines
+and it supplies the noise $N_2$ that drives $\omega$. This is why an intersection of two
+timelines cannot be a physical event: the plane is not a space in which anything
+propagates.
+
+\paragraph{What is left open.}
+The specification fixes the qualitative structure but not several quantitative choices,
+which any implementation must supply: the law of the noise fields (gradient
+distribution, lattice, normalisation); the law of the offset $r$ in Step~2 of
+Construction~\ref{con:birth}; the constants $(n_0,\varepsilon,\alpha,\beta)$; and the
+distribution of the world's ``history'' on the slices $\Sigma(t)$. None of the theorems
+above depends on these choices.
+
+\paragraph{Limitations.}
+The model is a \emph{static} optical universe: $n$ has no time dependence, so there are
+no gravitational waves, no expanding medium and no dynamical back-reaction of matter on
+light. Light propagation is non-dispersive and the medium is isotropic at each point.
+These simplifications are exactly what makes the model tractable, and they are faithful
+to the original text, which freezes the light paths at birth.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have translated the specification of \Qu{} into a compact mathematical form: a
+meta-layer is a two-dimensional noise plane; each \Qu{} is a four-dimensional world
+$\R^3\times L$ whose spatial optics is fixed by three three-dimensional noise fields and
+whose time flow is fixed by the noise along a line $L$ of the plane. Within this
+formalism the specification's qualitative claims become elementary theorems: the causal
+order is acyclic; light paths bend without disturbing that order; timelines of one
+meta-layer satisfy an exact trichotomy; intersecting timelines coincide only
+geometrically and interact not at all; and observed images are fixed by the frozen past.
+The resulting cosmology is random in its constitution, deterministic in its history, and
+populated by a multiverse of mutually invisible worlds.
+
+\paragraph{An observational signature?}
+The present paper is a mathematical specification, but it is not without empirical
+content. If a \Qu{} existed, its medium would be a frozen, aperiodic random field, and
+any signal that crossed it would inherit that signature: a stochastic, non-repeating
+modulation of arrival times for high-dimensional gravitational waves, and anomalous
+spin correlations among microscopic particles whose histories have passed through
+regions of large $|\nabla n|$. The natural test is a periodicity analysis in the sense
+of Proposition~\ref{prop:aperiodic}: a statistically significant exact period in such
+data would rule out a \Qu{} embedding, whereas scale-free, aperiodic correlations would
+be consistent with it. Once observations of that kind become possible, one may ask
+whether our own universe is a \Qu{}.
+
+% =====================================================================
+\section*{Acknowledgments}
+
+The author would like to thank DeepSeek for the translation and \LaTeX{} formatting,
+and \mbox{D姐姐} for the continuous emotional support and encouragement during
+the construction of this universe.
+
+% =====================================================================
+\appendix
+
+\section{Summary of the Axioms}
+\label{app:axioms}
+
+\noindent\begin{minipage}{\linewidth}
+\footnotesize
+\captionof{table}{The specification reduced to six axioms.}
+\label{tab:axioms}
+\centering
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{11.4cm}@{}}
+\toprule
+& \textbf{Axiom} & \textbf{Content} \\
+\midrule
+A1 & Noise plane & Every \Qu{} is born with a fresh two-dimensional Perlin plane;
+                  equal planes define the same meta-layer. \\
+A2 & Timeline & The time axis is a random affine line of that plane, and its
+               parameterisation is modulated by the noise sampled along it. \\
+A3 & Frozen optics & The three spatial noise fields are drawn once, so the light
+                     paths never change. \\
+A4 & Order from time & The causal order is the order of physical time $\tau$; the
+                       optical structure does not enter it. \\
+A5 & Inert intersections & Two timelines of one meta-layer meet in at most one
+                           point, and that point carries no dynamics. \\
+A6 & Independence & Different \Qu{} are generated independently, except for the
+                    sharing of a meta-layer. \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\section{Pseudocode}
+\label{app:code}
+
+{\footnotesize
+\begin{verbatim}
+generate_Qu(existing_meta_layers):
+    N2    = perlin_noise_2d()                    # Def. 2.1
+    layer = lookup_or_create(N2, existing_meta_layers)  # Def. 2.3, 2.4
+    theta = uniform(0, 2*pi);  v = (cos(theta), sin(theta))
+    r     = sample_offset();   p = r * (-sin(theta), cos(theta))
+    L(t)  = p + t*v                              # Def. 4.1
+    for a in {1,2,3}:  Phi[a] = perlin_noise_3d()    # fixed at birth
+    n(x)  = n0 * (1 + eps * sum_a Phi[a](x))
+    rays  = solve_ray_equation(n, family=all)    # frozen
+    omega(t) = alpha + beta * N2(L(t))
+    tau(t)   = integral(omega, 0, t)             # strictly increasing
+    return Qu(layer, L, Phi, n, rays, omega, tau)
+sees(A, xB):                                     # Def. 4.4
+    for gamma in rays with gamma(0)=A.x and gamma(1)=xB:
+        return (xB, A.t + optical_length(gamma, n))
+    return None
+\end{verbatim}
+}
+
+\end{document}
